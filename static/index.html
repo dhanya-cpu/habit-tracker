@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Habits</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:#0f0e0c; --surface:#1a1916; --surface2:#222019;
+    --border:rgba(255,255,255,0.07); --gold:#c9a84c;
+    --gold-dim:rgba(201,168,76,0.12); --gold-glow:rgba(201,168,76,0.06);
+    --text:#f0ece3; --muted:#7a7468; --green:#4caf82;
+    --green-dim:rgba(76,175,130,0.12); --red:#e05a4e;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;top:-200px;left:-200px;width:600px;height:600px;background:radial-gradient(circle,rgba(201,168,76,0.06) 0%,transparent 70%);pointer-events:none;z-index:0;}
+  body::after{content:'';position:fixed;bottom:-100px;right:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(76,175,130,0.05) 0%,transparent 70%);pointer-events:none;z-index:0;}
+  .page{max-width:560px;margin:0 auto;padding:48px 24px 80px;position:relative;z-index:1;}
+  .header{margin-bottom:36px;}
+  .header-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;}
+  .logo{font-family:'DM Serif Display',serif;font-size:36px;color:var(--text);letter-spacing:-0.5px;}
+  .logo span{color:var(--gold);font-style:italic;}
+  .tagline{font-size:13px;color:var(--muted);font-weight:300;}
+  .date-badge{font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);border:1px solid var(--border);padding:6px 12px;border-radius:20px;margin-top:4px;display:inline-block;}
+  .top-right{text-align:right;}
+  .progress-wrap{display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:10px;}
+  .progress-label{font-size:11px;color:var(--muted);}
+  .ring-svg{transform:rotate(-90deg);}
+  .ring-bg{fill:none;stroke:var(--border);stroke-width:3;}
+  .ring-fill{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;transition:stroke-dashoffset 0.6s ease;}
+  .stats-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px;}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;text-align:center;transition:border-color 0.2s;}
+  .stat-card:hover{border-color:rgba(201,168,76,0.3);}
+  .stat-num{font-family:'DM Serif Display',serif;font-size:30px;color:var(--gold);line-height:1;margin-bottom:4px;}
+  .stat-label{font-size:11px;color:var(--muted);letter-spacing:0.5px;text-transform:uppercase;font-weight:500;}
+  .quote-card{background:var(--gold-glow);border:1px solid rgba(201,168,76,0.18);border-radius:20px;padding:20px 24px;margin-bottom:28px;position:relative;overflow:hidden;}
+  .quote-card::before{content:'"';position:absolute;top:-10px;left:16px;font-family:'DM Serif Display',serif;font-size:80px;color:rgba(201,168,76,0.12);line-height:1;pointer-events:none;}
+  .quote-text{font-family:'DM Serif Display',serif;font-style:italic;font-size:15px;color:var(--text);line-height:1.6;margin-bottom:8px;position:relative;}
+  .quote-author{font-size:12px;color:var(--gold);font-weight:500;letter-spacing:0.5px;}
+  .add-label{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-weight:500;margin-bottom:10px;}
+  .add-form{display:flex;gap:8px;margin-bottom:32px;}
+  .emoji-input{width:52px;text-align:center;font-size:18px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 6px;color:var(--text);outline:none;transition:border-color 0.2s;}
+  .emoji-input:focus{border-color:var(--gold);}
+  .name-input{flex:1;font-size:14px;font-family:'DM Sans',sans-serif;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--text);outline:none;transition:border-color 0.2s;}
+  .name-input::placeholder{color:var(--muted);}
+  .name-input:focus{border-color:var(--gold);}
+  .add-btn{background:var(--gold);color:#0f0e0c;border:none;border-radius:12px;padding:12px 20px;font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;white-space:nowrap;transition:all 0.2s;}
+  .add-btn:hover{background:#d9b85c;transform:translateY(-1px);}
+  .add-btn:active{transform:scale(0.97);}
+  .section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .section-title{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-weight:500;}
+  .count-badge{font-size:11px;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:2px 10px;border-radius:20px;}
+  .habits-list{display:flex;flex-direction:column;gap:8px;}
+  @keyframes slideIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+  .habit-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:14px;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);animation:slideIn 0.3s ease forwards;}
+  .habit-card:hover{border-color:rgba(255,255,255,0.12);transform:translateY(-1px);}
+  .habit-card.done{background:var(--green-dim);border-color:rgba(76,175,130,0.3);}
+  .habit-card.done:hover{border-color:rgba(76,175,130,0.5);}
+  .check-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.15);background:transparent;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;position:relative;overflow:hidden;}
+  .check-btn::before{content:'';position:absolute;inset:0;border-radius:50%;background:var(--green);transform:scale(0);transition:transform 0.25s cubic-bezier(0.34,1.56,0.64,1);}
+  .habit-card.done .check-btn::before{transform:scale(1);}
+  .check-icon{position:relative;z-index:1;color:var(--muted);font-size:14px;transition:color 0.2s;}
+  .habit-card.done .check-icon{color:#fff;}
+  .check-btn:hover{border-color:var(--green);}
+  .habit-info{flex:1;min-width:0;}
+  .habit-name{font-size:15px;font-weight:400;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color 0.2s;}
+  .habit-card.done .habit-name{color:var(--green);}
+  .habit-meta{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;}
+  .streak-pill{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--gold);background:var(--gold-dim);border:1px solid rgba(201,168,76,0.2);padding:2px 8px;border-radius:20px;font-weight:500;}
+  .done-pill{font-size:11px;color:var(--green);background:var(--green-dim);padding:2px 8px;border-radius:20px;font-weight:500;}
+  .del-btn{background:transparent;border:none;cursor:pointer;width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:18px;transition:all 0.15s;flex-shrink:0;}
+  .del-btn:hover{color:var(--red);background:rgba(224,90,78,0.1);}
+  .empty{text-align:center;padding:48px 20px;color:var(--muted);font-size:14px;border:1px dashed rgba(255,255,255,0.07);border-radius:18px;}
+  .empty-title{font-family:'DM Serif Display',serif;font-size:20px;color:rgba(240,236,227,0.3);margin-bottom:8px;}
+  ::-webkit-scrollbar{width:4px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+<div class="page">
+ 
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="logo">Good <span>habits</span></div>
+        <div class="tagline">Build streaks. Build yourself.</div>
+      </div>
+      <div class="top-right">
+        <div class="date-badge" id="date-label">Today</div>
+        <div class="progress-wrap">
+          <span class="progress-label" id="progress-label">0 / 0 done</span>
+          <svg class="ring-svg" width="36" height="36" viewBox="0 0 36 36">
+            <circle class="ring-bg" cx="18" cy="18" r="15"/>
+            <circle class="ring-fill" id="progress-ring" cx="18" cy="18" r="15" stroke-dasharray="94.2" stroke-dashoffset="94.2"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="stats-bar">
+    <div class="stat-card"><div class="stat-num" id="stat-total">0</div><div class="stat-label">Habits</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-done">0</div><div class="stat-label">Done today</div></div>
+    <div class="stat-card"><div class="stat-num" id="stat-streak">0</div><div class="stat-label">Best streak</div></div>
+  </div>
+ 
+  <div class="quote-card">
+    <div class="quote-text" id="quote-text">Loading your daily inspiration...</div>
+    <div class="quote-author" id="quote-author"></div>
+  </div>
+ 
+  <div class="add-label">Add new habit</div>
+  <div class="add-form">
+    <input class="emoji-input" id="emoji-input" type="text" value="*" maxlength="3"/>
+    <input class="name-input" id="name-input" type="text" placeholder="e.g. Drink 2L of water"/>
+    <button class="add-btn" onclick="addHabit()">+ Add</button>
+  </div>
+ 
+  <div class="section-header">
+    <div class="section-title">Today's habits</div>
+    <div class="count-badge" id="count-badge">0 habits</div>
+  </div>
+ 
+  <div class="habits-list" id="habits-list">
+    <div class="empty"><div class="empty-title">No habits yet</div>Add your first habit above</div>
+  </div>
+ 
+</div>
+<script>
+  document.getElementById('date-label').textContent =
+    new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+  document.getElementById('name-input').addEventListener('keydown',e=>{if(e.key==='Enter')addHabit();});
+ 
+  async function api(path,method='GET',body=null){
+    const opts={method,headers:{'Content-Type':'application/json'}};
+    if(body)opts.body=JSON.stringify(body);
+    const r=await fetch(path,opts);
+    if(!r.ok)throw new Error(await r.text());
+    return r.json();
+  }
+ 
+  async function loadQuote(){
+    try{
+      const d=await api('/habits/quote');
+      document.getElementById('quote-text').textContent=d.quote;
+      document.getElementById('quote-author').textContent='-- '+d.author;
+    }catch{document.getElementById('quote-text').textContent='Small steps every day lead to big results.';}
+  }
+ 
+  function updateStats(habits){
+    const total=habits.length;
+    const done=habits.filter(h=>h.done_today).length;
+    const best=Math.max(0,...habits.map(h=>h.streak));
+    document.getElementById('stat-total').textContent=total;
+    document.getElementById('stat-done').textContent=done;
+    document.getElementById('stat-streak').textContent=best;
+    document.getElementById('count-badge').textContent=total+' habit'+(total!==1?'s':'');
+    document.getElementById('progress-label').textContent=done+' / '+total+' done';
+    const pct=total>0?done/total:0;
+    document.getElementById('progress-ring').style.strokeDashoffset=94.2-(pct*94.2);
+  }
+ 
+  async function loadHabits(){
+    try{
+      const habits=await api('/habits/');
+      updateStats(habits);
+      const list=document.getElementById('habits-list');
+      if(!habits.length){
+        list.innerHTML='<div class="empty"><div class="empty-title">No habits yet</div>Add your first habit above</div>';
+        return;
+      }
+      list.innerHTML=habits.map((h,i)=>`
+        <div class="habit-card ${h.done_today?'done':''}" id="card-${h.id}" style="animation-delay:${i*0.05}s">
+          <button class="check-btn" onclick="toggleHabit(${h.id},${h.done_today})">
+            <span class="check-icon">${h.done_today?'&#10003;':''}</span>
+          </button>
+          <div class="habit-info">
+            <div class="habit-name">${h.emoji} ${h.name}</div>
+            <div class="habit-meta">
+              ${h.streak>0?`<span class="streak-pill">~ ${h.streak} day streak</span>`:''}
+              ${h.done_today?`<span class="done-pill">done today</span>`:''}
+            </div>
+          </div>
+          <button class="del-btn" onclick="deleteHabit(${h.id})" title="Remove">&#215;</button>
+        </div>`).join('');
+    }catch{
+      document.getElementById('habits-list').innerHTML='<div class="empty"><div class="empty-title">Connection error</div>Is the server running?</div>';
+    }
+  }
+ 
+  async function addHabit(){
+    const name=document.getElementById('name-input').value.trim();
+    const emoji=document.getElementById('emoji-input').value.trim()||'*';
+    if(!name){document.getElementById('name-input').focus();return;}
+    try{
+      await api('/habits/','POST',{name,emoji});
+      document.getElementById('name-input').value='';
+      await loadHabits();
+    }catch(e){alert('Error: '+e.message);}
+  }
+ 
+  async function toggleHabit(id,doneToday){
+    try{await api(`/habits/${id}/${doneToday?'uncheck':'check'}`,'POST');await loadHabits();}
+    catch(e){alert('Error: '+e.message);}
+  }
+ 
+  async function deleteHabit(id){
+    if(!confirm('Remove this habit?'))return;
+    try{await api('/habits/'+id,'DELETE');await loadHabits();}
+    catch(e){alert('Error: '+e.message);}
+  }
+ 
+  loadQuote();
+  loadHabits();
+</script>
+</body>
+</html>
